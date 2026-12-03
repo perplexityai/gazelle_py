@@ -73,6 +73,7 @@ go_test(
         "source_ownership_test.go",
     ],
     embed = [":py"],
+    visibility = ["//.github/ci:__pkg__"],
     deps = [
         "@gazelle//config",
         "@gazelle//label",

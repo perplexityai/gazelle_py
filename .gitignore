@@ -6,3 +6,5 @@ node_modules/
 target/
 
 .ci-artifacts/
+bazel-remote-grpc.log
+execution_log.binpb.zst

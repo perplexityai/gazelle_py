@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-work_dir=$(mktemp -d)
-trap 'rm -rf "$work_dir"' EXIT
-npm install --global --prefix "$work_dir/pnpm" "$(node -p 'require("./package.json").packageManager')"
-export PATH="$work_dir/pnpm/bin:$PATH"
-pnpm install --frozen-lockfile
+source .github/ci/setup.sh
+install_dependencies
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
