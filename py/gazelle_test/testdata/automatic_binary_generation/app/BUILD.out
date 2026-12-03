@@ -1,5 +1,5 @@
 load("@rules_python//python:defs.bzl", "py_library", "py_test")
-load("//tools:python_defs.bzl", "custom_py_binary")
+load("//custom_rules:python_defs.bzl", "custom_py_binary")
 
 custom_py_binary(
     name = "existing",

@@ -1,5 +1,5 @@
 load("@rules_python//python:defs.bzl", "py_library")
-load("//tools:python_defs.bzl", "custom_py_binary")
+load("//custom_rules:python_defs.bzl", "custom_py_binary")
 
 # gazelle:python_generation_mode file
 

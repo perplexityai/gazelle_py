@@ -8,8 +8,8 @@
 // Callsites that want their own macros wrap the generated kinds via
 // # gazelle:map_kind, e.g.
 //
-//	# gazelle:map_kind py_library myrepo_py_library //tools:py.bzl
-//	# gazelle:map_kind py_test    myrepo_py_test    //tools:py.bzl
+//	# gazelle:map_kind py_library myrepo_py_library //custom_rules:py.bzl
+//	# gazelle:map_kind py_test    myrepo_py_test    //custom_rules:py.bzl
 //
 // The plugin operates in Gazelle's three-phase pipeline:
 //

@@ -1,4 +1,4 @@
-load("//tools:python_defs.bzl", "custom_py_binary", "workflow_job")
+load("//custom_rules:python_defs.bzl", "custom_py_binary", "workflow_job")
 
 custom_py_binary(
     name = "cli",

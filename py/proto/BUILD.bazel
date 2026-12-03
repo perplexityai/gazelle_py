@@ -1,5 +1,8 @@
 load("@rules_go//proto:def.bzl", "go_proto_library")
 
+# Keep package discoverable by Go tooling; Bazel generates its bindings.
+# gazelle:exclude stub.go
+
 # Go bindings for the import-extractor wire protocol. The proto_library lives
 # at //proto so that loading it doesn't pull in rules_rs / rules_rust_prost —
 # BCR consumers only need rules_proto + rules_go to build the gazelle plugin.

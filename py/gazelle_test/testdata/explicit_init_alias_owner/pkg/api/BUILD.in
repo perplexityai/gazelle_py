@@ -1,11 +1,11 @@
-load("//tools/rules:defs.bzl", "pplx_python_library")
+load("//custom_rules:defs.bzl", "custom_python_library")
 
-pplx_python_library(
+custom_python_library(
     name = "model_selection",
     srcs = ["__init__.py"],
 )
 
-pplx_python_library(
+custom_python_library(
     name = "api",
     srcs = [],
     deps = [":model_selection"],

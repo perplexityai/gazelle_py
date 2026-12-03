@@ -1,7 +1,7 @@
 # gazelle_py fixtures
 
-Each subdirectory is one fixture, driven by
-`bazel-gazelle/testtools.TestGazelleGenerationOnPath`. Layout:
+Each subdirectory is one fixture, driven by `bazel-gazelle/testtools.TestGazelleGenerationOnPath`.
+Layout:
 
 ```
 testdata/<fixture>/
@@ -15,8 +15,7 @@ testdata/<fixture>/
 └── ... .py / subdirs ...  # source tree gazelle should walk
 ```
 
-Subpackages follow the same convention: a nested `BUILD.in` becomes that
-package's `BUILD.bazel`, `BUILD.out` is the per-package golden.
+Subpackages follow the same convention: a nested `BUILD.in` becomes that package's `BUILD.bazel`, `BUILD.out` is the per-package golden.
 
 Run a single fixture:
 
@@ -30,14 +29,7 @@ Update goldens after a deliberate change:
 UPDATE_SNAPSHOTS=true bazel run //py/gazelle_test:gazelle_test
 ```
 
-Fixture names mirror rules_python's gazelle/python/testdata where the
-behavior overlaps; goldens reflect this plugin's output (e.g.
-`load("@rules_python//python:defs.bzl", ...)`, `//visibility:public` default,
-no `main` attr on `py_test`).
+Fixture names mirror rules_python's gazelle/python/testdata where the behavior overlaps; goldens reflect this plugin's output (e.g. `load("@rules_python//python:defs.bzl", ...)`, `//visibility:public` default, no `main` attr on `py_test`).
 
-The `composite`, `edge_cases`, `project_mode`, `relative_imports`, and
-`skip_empty_init_project` fixtures mirror the corresponding example
-workspaces under `//examples/`. Keeping a hermetic copy in testdata means
-the harness exercises the same setups as the examples (which are out-of-tree
-workspaces driven by `bazel run //:gazelle` rather than golden compares),
-catching gazelle regressions before they reach `examples/`.
+The `composite`, `edge_cases`, `project_mode`, `relative_imports`, and `skip_empty_init_project` fixtures mirror the corresponding example workspaces under `//examples/`.
+Keeping a hermetic copy in testdata means the harness exercises the same setups as the examples (which are out-of-tree workspaces driven by `bazel run //:gazelle` rather than golden compares), catching gazelle regressions before they reach `examples/`.

@@ -249,13 +249,13 @@ dependencies = ["requests"]
 		nil,
 		r,
 		ImportData{
-			Imports:      []ImportStatement{{ImportPath: "pplx_tokenizers"}},
-			ExistingDeps: []string{"@pip//pplx_tokenizers"},
+			Imports:      []ImportStatement{{ImportPath: "custom_tokenizers"}},
+			ExistingDeps: []string{"@pip//custom_tokenizers"},
 		},
 		label.Label{Pkg: "data/ai_training/training/common", Name: "thread_safe_tokenizer"},
 	)
 	got := r.AttrStrings("deps")
-	want := []string{"@pip//pplx_tokenizers"}
+	want := []string{"@pip//custom_tokenizers"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("deps = %v, want existing pip dep repo %v", got, want)
 	}
@@ -361,7 +361,7 @@ dependencies = ["requests"]
 		ix,
 		nil,
 		r,
-		ImportData{ExistingDeps: []string{"@pip//pplx_tokenizers"}},
+		ImportData{ExistingDeps: []string{"@pip//custom_tokenizers"}},
 		label.Label{Pkg: "data/ai_training/training/common", Name: "thread_safe_tokenizer"},
 	)
 
@@ -444,13 +444,13 @@ dependencies = ["requests"]
 
 func TestGenerateResolvePreservesDuplicatePipReposOnMappedTest(t *testing.T) {
 	cfg := newPyConfig()
-	rel := "pplx/python/apps/asi/src/workers/mcp"
+	rel := "myorg/python/apps/worker/src/workers/mcp"
 	file := mustLoadBuildFile(t, rel, `
 # gazelle:resolve py mcp @pip_asi_mcp//mcp
 
-load("//tools/rules/python:index.bzl", "pplx_python_test")
+load("//custom_rules/python:index.bzl", "custom_python_test")
 
-pplx_python_test(
+custom_python_test(
     name = "mcp_test",
     srcs = ["tests/test_mcp.py"],
     deps = [
@@ -463,7 +463,7 @@ pplx_python_test(
 	c := &config.Config{
 		RepoRoot: root,
 		KindMap: map[string]config.MappedKind{
-			defaultTestKind: {KindName: "pplx_python_test"},
+			defaultTestKind: {KindName: "custom_python_test"},
 		},
 		Exts: map[string]interface{}{languageName: cfg},
 	}
@@ -508,12 +508,12 @@ pplx_python_test(
 
 func TestModuleCandidates_FromImportStopsAtFromModule(t *testing.T) {
 	got := moduleCandidates(
-		"pplx.common.core.pro_search.research_answer.handler.ResearchAnswerStreamingHandler",
-		"pplx.common.core.pro_search.research_answer.handler",
+		"myorg.common.core.search.answer.handler.ResearchAnswerStreamingHandler",
+		"myorg.common.core.search.answer.handler",
 	)
 	want := []string{
-		"pplx.common.core.pro_search.research_answer.handler.ResearchAnswerStreamingHandler",
-		"pplx.common.core.pro_search.research_answer.handler",
+		"myorg.common.core.search.answer.handler.ResearchAnswerStreamingHandler",
+		"myorg.common.core.search.answer.handler",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("moduleCandidates() = %v, want %v", got, want)

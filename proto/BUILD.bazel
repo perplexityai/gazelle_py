@@ -1,3 +1,6 @@
+# gazelle:proto_strip_import_prefix /proto
+# gazelle:proto_import_prefix gazelle_py
+# gazelle:go_generate_proto false
 load("@rules_proto//proto:defs.bzl", "proto_library")
 
 # Standalone proto target used by both the Rust crate (//crates/import_extractor,
@@ -10,7 +13,7 @@ load("@rules_proto//proto:defs.bzl", "proto_library")
 proto_library(
     name = "import_extractor_proto",
     srcs = ["message.proto"],
-    strip_import_prefix = "/proto",
     import_prefix = "gazelle_py",
+    strip_import_prefix = "/proto",
     visibility = ["//visibility:public"],
 )

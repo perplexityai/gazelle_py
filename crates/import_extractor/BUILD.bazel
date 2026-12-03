@@ -1,7 +1,9 @@
 load("@rules_go//go:def.bzl", "go_test")
-load("@rules_rs//rs:rust_test.bzl", "rust_test")
 load("@rules_rust_prost//:defs.bzl", "rust_prost_library")
 load(":opt.bzl", "cgo_rust_library", "opt_rust_static_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
+# gazelle:exclude ffi_symbols_test.go
 
 # proto_library lives at //proto:import_extractor_proto so that //py/proto can
 # depend on it without loading any rules_rs symbols.
@@ -20,9 +22,6 @@ _LIB_SRCS = [
 
 _LIB_DEPS = [
     ":import_extractor_rust_proto",
-    # Use the same prost runtime as rust_prost_library — sharing identical
-    # versions across separate crate.from_cargo invocations isn't enough,
-    # they're distinct repo instances and Rust treats them as different types.
     "@rules_rs//rs/private/prost:prost_runtime",
     "@gazelle_py_crates//:ruff_python_ast",
     "@gazelle_py_crates//:ruff_python_parser",
@@ -34,6 +33,8 @@ _LIB_DEPS = [
 cgo_rust_library(
     name = "import_extractor",
     srcs = _LIB_SRCS,
+    crate_name = "gazelle_py_import_extractor",
+    crate_root = "src/lib.rs",
     edition = "2021",
     visibility = ["//visibility:public"],
     deps = _LIB_DEPS,
@@ -41,12 +42,11 @@ cgo_rust_library(
 
 # staticlib variant — linked into the gazelle plugin's go_library via cgo.
 # Provides CcInfo so it can be passed directly as `cdeps` on go_library.
-# opt_rust_static_library is a with_cfg wrapper that pins compilation_mode
-# and the release rustc flags so the staticlib is optimized regardless of
-# the consumer's bazel invocation (see opt.bzl).
 opt_rust_static_library(
     name = "import_extractor_static",
     srcs = _LIB_SRCS,
+    crate_name = "gazelle_py_import_extractor",
+    crate_root = "src/lib.rs",
     edition = "2021",
     visibility = ["//visibility:public"],
     deps = _LIB_DEPS,
@@ -56,18 +56,28 @@ genrule(
     name = "ffi_symbols_nm",
     srcs = [":import_extractor_static"],
     outs = ["ffi_symbols_nm.txt"],
-    cmd = "nm -g $(location :import_extractor_static) > $@ 2>&1 || true",
+    cmd = "$(execpath @llvm//tools:llvm-nm) -g $(location :import_extractor_static) > $@",
+    tools = ["@llvm//tools:llvm-nm"],
 )
 
 rust_test(
     name = "test",
-    crate = ":import_extractor",
+    srcs = _LIB_SRCS + [
+        "src/ffi.test.rs",
+        "src/py.test.rs",
+        "src/wire.test.rs",
+    ],
+    crate_name = "gazelle_py_import_extractor",
+    crate_root = "src/lib.rs",
+    edition = "2021",
+    deps = _LIB_DEPS,
 )
 
 go_test(
     name = "ffi_symbols_test",
     srcs = ["ffi_symbols_test.go"],
-    args = ["-symbols=$(location :ffi_symbols_nm)"],
+    args = ["-symbols=$(rlocationpath :ffi_symbols_nm)"],
     data = [":ffi_symbols_nm"],
     importpath = "github.com/hermeticbuild/gazelle_py/crates/import_extractor/ffi_symbols_test",
+    deps = ["@rules_go//go/runfiles"],
 )

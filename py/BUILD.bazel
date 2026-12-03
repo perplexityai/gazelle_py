@@ -32,18 +32,14 @@ go_library(
         "sources.go",
         "stdlib.go",
     ],
-    cgo = True,
-    # Link the Rust rlib via cgo so transitive Rust crates remain dedupable.
     cdeps = ["//crates/import_extractor:import_extractor"],
-    # Rust std needs libunwind when linked through rlibs into a final cgo
-    # binary. Force-load it because the Rust stdlib archive can otherwise
-    # appear before the objects that reference _Unwind symbols.
+    cgo = True,
     clinkopts = select({
-        "@platforms//os:linux": [
-            "-ldl",
-            "-Wl,--whole-archive",
-            "-lunwind",
-            "-Wl,--no-whole-archive",
+        "@rules_go//go/platform:android": [
+            "-ldl -Wl,--whole-archive -lunwind -Wl,--no-whole-archive",
+        ],
+        "@rules_go//go/platform:linux": [
+            "-ldl -Wl,--whole-archive -lunwind -Wl,--no-whole-archive",
         ],
         "//conditions:default": [],
     }),
@@ -51,15 +47,15 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "//py/proto:import_extractor_go_proto",
-        "@com_github_bazelbuild_buildtools//build",
-        "@com_github_bmatcuk_doublestar_v4//:doublestar",
-        "@com_github_burntsushi_toml//:toml",
         "@gazelle//config",
         "@gazelle//label",
         "@gazelle//language",
         "@gazelle//repo",
         "@gazelle//resolve",
         "@gazelle//rule",
+        "@com_github_bazelbuild_buildtools//build",
+        "@com_github_bmatcuk_doublestar_v4//:doublestar",
+        "@com_github_burntsushi_toml//:toml",
         "@org_golang_google_protobuf//proto",
     ],
 )
@@ -77,18 +73,9 @@ go_test(
         "source_ownership_test.go",
     ],
     embed = [":py"],
-    # Mirror the go_library's runtime linkopts; go_test relinks the cgo'd rlib.
-    clinkopts = select({
-        "@platforms//os:linux": [
-            "-ldl",
-            "-Wl,--whole-archive",
-            "-lunwind",
-            "-Wl,--no-whole-archive",
-        ],
-        "//conditions:default": [],
-    }),
     deps = [
         "@gazelle//config",
+        "@gazelle//label",
         "@gazelle//resolve",
         "@gazelle//rule",
     ],

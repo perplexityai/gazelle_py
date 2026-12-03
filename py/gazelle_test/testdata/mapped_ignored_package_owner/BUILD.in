@@ -1,1 +1,1 @@
-# gazelle:map_kind py_library pplx_python_library //tools/rules:defs.bzl
+# gazelle:map_kind py_library custom_python_library //custom_rules:defs.bzl

@@ -1,5 +1,4 @@
 import requests
-
 from app.helper import normalize
 
 

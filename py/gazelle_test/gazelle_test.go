@@ -16,6 +16,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -31,7 +32,7 @@ var gazelleBinaryPath = flag.String(
 
 // testdataRelative is where fixtures live relative to the workspace root. Used
 // only for the UPDATE_SNAPSHOTS hint testtools prints on failure.
-const testdataRelative = "py/gazelle_test/testdata"
+var testdataRelative = path.Join(strings.TrimPrefix(strings.SplitN(os.Getenv("TEST_TARGET"), ":", 2)[0], "//"), "testdata")
 
 func currentRepoRunfile(relativePath string) (string, error) {
 	repo := runfiles.CurrentRepository()

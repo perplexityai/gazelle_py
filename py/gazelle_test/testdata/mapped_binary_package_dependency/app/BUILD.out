@@ -1,4 +1,4 @@
-load("//tools:python_defs.bzl", "custom_py_binary", "custom_py_library")
+load("//custom_rules:python_defs.bzl", "custom_py_binary", "custom_py_library")
 
 custom_py_binary(
     name = "cli",

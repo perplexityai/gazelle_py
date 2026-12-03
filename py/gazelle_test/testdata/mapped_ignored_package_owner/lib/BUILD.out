@@ -1,6 +1,6 @@
-load("//tools/rules:defs.bzl", "pplx_python_library")
+load("//custom_rules:defs.bzl", "custom_python_library")
 
-pplx_python_library(
+custom_python_library(
     name = "lib",
     srcs = ["__init__.py"],
     visibility = ["//visibility:public"],

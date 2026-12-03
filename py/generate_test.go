@@ -464,7 +464,7 @@ load("@rules_python//python:defs.bzl", "py_library")
 py_library(
     name = "thread_safe_tokenizer",
     srcs = ["thread_safe_tokenizer.py"],
-    deps = ["@pip//pplx_tokenizers"],
+    deps = ["@pip//custom_tokenizers"],
 )
 `)
 	specs := []FileSpec{{RelPath: "pkg/thread_safe_tokenizer.py"}}
@@ -479,7 +479,7 @@ py_library(
 	if !ok {
 		t.Fatalf("imports[0] has type %T, want ImportData", res.Imports[0])
 	}
-	wantDeps := []string{"@pip//pplx_tokenizers"}
+	wantDeps := []string{"@pip//custom_tokenizers"}
 	if !reflect.DeepEqual(data.ExistingDeps, wantDeps) {
 		t.Fatalf("ExistingDeps = %v, want %v", data.ExistingDeps, wantDeps)
 	}
@@ -765,7 +765,7 @@ func TestGeneratePerFileRules_ExistingMappedBinariesOwnEntrypointAndReceiveImpor
 		defaultBinaryKind: {KindName: "custom_py_binary"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "custom_py_binary")
+load("//custom_rules:python_defs.bzl", "custom_py_binary")
 
 custom_py_binary(
     name = "cli",
@@ -1162,7 +1162,7 @@ py_library(
 func TestGenerateAggregateRules_UnmappedWrapperLeavesMainInLibrary(t *testing.T) {
 	cfg := newPyConfig()
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:defs.bzl", "custom_launcher")
+load("//custom_rules:defs.bzl", "custom_launcher")
 load("@rules_python//python:defs.bzl", "py_library")
 
 custom_launcher(
@@ -1259,12 +1259,12 @@ py_library(
 func TestGenerateAggregateRules_PreservesMappedManagedFilePatternAttrs(t *testing.T) {
 	cfg := newPyConfig()
 	c := &config.Config{KindMap: map[string]config.MappedKind{
-		defaultLibraryKind: {KindName: "pplx_python_library"},
+		defaultLibraryKind: {KindName: "custom_python_library"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "pplx_python_library")
+load("//custom_rules:python_defs.bzl", "custom_python_library")
 
-pplx_python_library(
+custom_python_library(
     name = "pkg",
     file_patterns = ["*.py"],
 )
@@ -1304,12 +1304,12 @@ pplx_python_library(
 func TestGenerateAggregateRules_PreservedFilePatternLibraryOwnsTestNamedSources(t *testing.T) {
 	cfg := newPyConfig()
 	c := &config.Config{KindMap: map[string]config.MappedKind{
-		defaultLibraryKind: {KindName: "pplx_python_library"},
+		defaultLibraryKind: {KindName: "custom_python_library"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "pplx_python_library")
+load("//custom_rules:python_defs.bzl", "custom_python_library")
 
-pplx_python_library(
+custom_python_library(
     name = "pkg",
     file_patterns = ["*.py"],
 )
@@ -1355,12 +1355,12 @@ pplx_python_library(
 func TestGenerateAggregateRules_MixedSrcsAndFilePatternsUseExistingSrcs(t *testing.T) {
 	cfg := newPyConfig()
 	c := &config.Config{KindMap: map[string]config.MappedKind{
-		defaultLibraryKind: {KindName: "pplx_python_library"},
+		defaultLibraryKind: {KindName: "custom_python_library"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "pplx_python_library")
+load("//custom_rules:python_defs.bzl", "custom_python_library")
 
-pplx_python_library(
+custom_python_library(
     name = "pkg",
     srcs = ["app.py"],
     file_patterns = ["*.py"],
@@ -1520,12 +1520,12 @@ py_test(
 func TestGenerateAggregateRules_ExplicitSrcsWithUnavailableSourcePreservesDeps(t *testing.T) {
 	cfg := newPyConfig()
 	c := &config.Config{KindMap: map[string]config.MappedKind{
-		defaultLibraryKind: {KindName: "pplx_python_library"},
+		defaultLibraryKind: {KindName: "custom_python_library"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "pplx_python_library")
+load("//custom_rules:python_defs.bzl", "custom_python_library")
 
-pplx_python_library(
+custom_python_library(
     name = "pkg",
     srcs = [
         "app.py",
@@ -1573,7 +1573,7 @@ func TestGenerateAggregateRules_CustomFilePatternTestOwnsSources(t *testing.T) {
 		defaultTestKind: {KindName: "custom_functional_test"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "custom_functional_test")
+load("//custom_rules:python_defs.bzl", "custom_functional_test")
 
 custom_functional_test(
     name = "integration_test",
@@ -1601,7 +1601,7 @@ custom_functional_test(
 func TestGenerateAggregateRules_UnmappedTestPackageDoesNotClaimSources(t *testing.T) {
 	cfg := newPyConfig()
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "custom_test_package")
+load("//custom_rules:python_defs.bzl", "custom_test_package")
 
 custom_test_package(
     name = "pkg",
@@ -1632,7 +1632,7 @@ func TestGenerateAggregateRules_MappedPythonBinaryDependsOnOwningLibrary(t *test
 		"py_binary": {KindName: "custom_py_binary"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "custom_py_binary")
+load("//custom_rules:python_defs.bzl", "custom_py_binary")
 
 custom_py_binary(
     name = "tool",
@@ -1792,13 +1792,13 @@ func TestGenerateAggregateRules_DetectsBinaryEntrypoints(t *testing.T) {
 func TestGenerateAggregateRules_BinaryIgnoresCollidingNonLibraryTarget(t *testing.T) {
 	cfg := newPyConfig()
 	c := &config.Config{KindMap: map[string]config.MappedKind{
-		"py_binary": {KindName: "pplx_python_binary"},
+		"py_binary": {KindName: "custom_python_binary"},
 	}}
 	file := mustLoadBuildFile(t, "pkg", `
-load("//tools:python_defs.bzl", "pplx_python_binary")
+load("//custom_rules:python_defs.bzl", "custom_python_binary")
 load(":custom_test.bzl", "custom_test")
 
-pplx_python_binary(
+custom_python_binary(
     name = "tool",
     main = "tool.py",
     deps = ["//stale:dep"],
@@ -2440,22 +2440,22 @@ func TestGenerateHandRolledRules_MatchesMappedKinds(t *testing.T) {
 	}{
 		{
 			name:     "direct mapping",
-			libKind:  "pplx_python_library",
-			testKind: "pplx_python_test",
+			libKind:  "custom_python_library",
+			testKind: "custom_python_test",
 			kindMap: map[string]config.MappedKind{
-				defaultLibraryKind: {KindName: "pplx_python_library"},
-				defaultTestKind:    {KindName: "pplx_python_test"},
+				defaultLibraryKind: {KindName: "custom_python_library"},
+				defaultTestKind:    {KindName: "custom_python_test"},
 			},
 		},
 		{
 			name:     "transitive mapping",
-			libKind:  "pplx_final_python_library",
-			testKind: "pplx_final_python_test",
+			libKind:  "custom_final_python_library",
+			testKind: "custom_final_python_test",
 			kindMap: map[string]config.MappedKind{
-				defaultLibraryKind:    {KindName: "pplx_python_library"},
-				"pplx_python_library": {KindName: "pplx_final_python_library"},
-				defaultTestKind:       {KindName: "pplx_python_test"},
-				"pplx_python_test":    {KindName: "pplx_final_python_test"},
+				defaultLibraryKind:      {KindName: "custom_python_library"},
+				"custom_python_library": {KindName: "custom_final_python_library"},
+				defaultTestKind:         {KindName: "custom_python_test"},
+				"custom_python_test":    {KindName: "custom_final_python_test"},
 			},
 		},
 	}
@@ -2463,7 +2463,7 @@ func TestGenerateHandRolledRules_MatchesMappedKinds(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			file := mustLoadBuildFile(t, "pkg", fmt.Sprintf(`
-load("//tools:python_defs.bzl", "pplx_final_python_library", "pplx_final_python_test", "pplx_python_library", "pplx_python_test")
+load("//custom_rules:python_defs.bzl", "custom_final_python_library", "custom_final_python_test", "custom_python_library", "custom_python_test")
 
 %s(
     name = "models",

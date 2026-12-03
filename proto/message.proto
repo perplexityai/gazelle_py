@@ -38,8 +38,8 @@ message PyQueryRequest {
 // relative path (so the resulting PyModule.filepath stays portable across
 // sandbox boundaries).
 message PyFileSpec {
-  string path = 1;      // absolute or runfiles-resolvable path to read
-  string rel_path = 2;  // workspace-relative path stamped into the output
+  string path = 1; // absolute or runfiles-resolvable path to read
+  string rel_path = 2; // workspace-relative path stamped into the output
 }
 
 message PyResponseResult {

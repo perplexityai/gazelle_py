@@ -1,5 +1,7 @@
 load("//py:gazelle_tests.bzl", "gazelle_tests")
 
+# gazelle:exclude gazelle_test.go
+
 # Fixture-style integration tests for the gazelle_py language extension.
 # Each subdirectory of testdata/ is one fixture; see ./testdata/README.md
 # for the contract.

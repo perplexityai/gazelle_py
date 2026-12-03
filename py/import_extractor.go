@@ -7,6 +7,7 @@
 package py
 
 /*
+#cgo linux LDFLAGS: -ldl -Wl,--whole-archive -lunwind -Wl,--no-whole-archive
 #include <stddef.h>
 #include <stdint.h>
 

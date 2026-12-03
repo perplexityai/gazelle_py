@@ -5,13 +5,10 @@ real dep (false negative) or emit a bogus `@pip//<stdlib>` for a stdlib
 module (false positive). Both regressions show up here as a goldens diff.
 """
 
+import dataclasses as dc
+import errno
 import json
 from pathlib import Path
-
-import dataclasses as dc
-
-import os, errno
-
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:

@@ -4,7 +4,7 @@ py_library(
     name = "lib",
     srcs = ["foo.py"],
     visibility = [
+        "//apps:__subpackages__",
         "//internal:__subpackages__",
-        "//tools:__subpackages__",
     ],
 )
