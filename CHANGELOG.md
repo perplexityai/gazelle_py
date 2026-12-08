@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.17](https://github.com/perplexityai/gazelle_py/compare/v0.8.16...v0.8.17) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update module google.golang.org/protobuf to v1.36.12 ([#88](https://github.com/perplexityai/gazelle_py/issues/88)) ([94c8247](https://github.com/perplexityai/gazelle_py/commit/94c824744b89363bb35b1f4c2d3fee124e1436bf))
+
 ## [0.8.16](https://github.com/perplexityai/gazelle_py/compare/v0.8.15...v0.8.16) (2026-10-14)
 
 
