@@ -12,22 +12,16 @@ shift
 
 case "$command" in
   build|test|run|coverage|fetch)
-    key=${BB_RO_KEY:-}
-    upload=--noremote_upload_local_results
-    # An overridden checkout in reusable CI must never use the writer key.
-    if [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_REF:-}" == refs/heads/main &&
-          "${GITHUB_REPOSITORY:-}" == perplexityai/gazelle_py &&
-          "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" == "${GITHUB_SHA:-}" ]]; then
-      : "${BB_RW_KEY:?Main CI requires the BuildBuddy writer key}"
-      key=$BB_RW_KEY
-      upload=--remote_upload_local_results
-    fi
     remote=()
-    if [[ -n "$key" ]]; then
+    if [[ -n "${BUILDBUDDY_ARTIFACTS_DIRECTORY:-}" ]]; then
       startup+=("--bazelrc=$GITHUB_WORKSPACE/.github/ci/buildbuddy.bazelrc")
-      remote=(--config=ci "--remote_header=x-buildbuddy-api-key=$key"
-        "--bes_header=x-buildbuddy-api-key=$key" "$upload"
-        "--build_metadata=COMMIT_SHA=$GITHUB_SHA" "--build_metadata=CI_RUN_ID=$CI_RUN_ID")
+      remote=(--config=ci)
+      # Only post-merge builds may write the cache that main reads.
+      if [[ "${GIT_PR_NUMBER:-}" == 0 && "${GIT_BRANCH:-}" == main ]]; then
+        remote+=(--remote_upload_local_results)
+      else
+        remote+=(--remote_instance_name=pr --noremote_upload_local_results)
+      fi
     fi
     contents_cache=()
     # Bazel 9 repository contents can retain LLVM symlinks into old agents.
