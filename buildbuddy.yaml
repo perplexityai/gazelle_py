@@ -1,0 +1,62 @@
+# The GitHub Actions `CI` check waits for every action listed here.
+actions:
+  - name: Test / Bazel 9.0.0
+    os: linux
+    arch: amd64
+    container_image: ubuntu-24.04
+    resource_requests:
+      cpu: 8
+      memory: 16GB
+      disk: 64GB
+    timeout: 1h
+    triggers: &triggers
+      push:
+        branches: [main, "gh-readonly-queue/*"]
+      pull_request:
+        branches: ["*"]
+    env:
+      USE_BAZEL_VERSION: 9.0.0
+    steps:
+      - run: bash .github/ci/run.sh test
+  - name: Examples / Bazel 9.0.0
+    os: linux
+    arch: amd64
+    container_image: ubuntu-24.04
+    resource_requests:
+      cpu: 8
+      memory: 16GB
+      disk: 64GB
+    timeout: 1h
+    triggers: *triggers
+    env:
+      USE_BAZEL_VERSION: 9.0.0
+    steps:
+      - run: bash .github/ci/run.sh examples
+  - name: Test / Bazel 8.6.0
+    os: linux
+    arch: amd64
+    container_image: ubuntu-24.04
+    resource_requests:
+      cpu: 8
+      memory: 16GB
+      disk: 64GB
+    timeout: 1h
+    triggers: *triggers
+    env:
+      USE_BAZEL_VERSION: 8.6.0
+    steps:
+      - run: bash .github/ci/run.sh test
+  - name: Examples / Bazel 8.6.0
+    os: linux
+    arch: amd64
+    container_image: ubuntu-24.04
+    resource_requests:
+      cpu: 8
+      memory: 16GB
+      disk: 64GB
+    timeout: 1h
+    triggers: *triggers
+    env:
+      USE_BAZEL_VERSION: 8.6.0
+    steps:
+      - run: bash .github/ci/run.sh examples

@@ -44,9 +44,14 @@ download_verified() {
   fi
 }
 
-download_verified "https://github.com/bazelbuild/bazelisk/releases/download/v1.29.0/bazelisk-$platform" \
-  "$CI_CACHE_DIR/bin/bazelisk-real" "$bazelisk_sha"
-chmod +x "$CI_CACHE_DIR/bin/bazelisk-real"
+if [[ -n "${BUILDBUDDY_ARTIFACTS_DIRECTORY:-}" ]]; then
+  # BuildBuddy puts a bazel wrapper on PATH that adds credentials and result URLs.
+  ln -sfn "$(command -v bazel)" "$CI_CACHE_DIR/bin/bazelisk-real"
+else
+  download_verified "https://github.com/bazelbuild/bazelisk/releases/download/v1.29.0/bazelisk-$platform" \
+    "$CI_CACHE_DIR/bin/bazelisk-real" "$bazelisk_sha"
+  chmod +x "$CI_CACHE_DIR/bin/bazelisk-real"
+fi
 cp .github/ci/bazel.sh "$CI_CACHE_DIR/bin/bazelisk"
 chmod +x "$CI_CACHE_DIR/bin/bazelisk"
 ln -sf bazelisk "$CI_CACHE_DIR/bin/bazel"
